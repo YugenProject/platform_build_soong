@@ -165,6 +165,9 @@ func (r *NameResolver) addNamespace(namespace *Namespace) (err error) {
 	r.sortedNamespaces.add(namespace)
 
 	r.namespacesByDir.Store(namespace.Path, namespace)
+	if namespace.exportToKati {
+		r.rootNamespace.visibleNamespaces = append(r.rootNamespace.visibleNamespaces, namespace)
+	}
 	return nil
 }
 
