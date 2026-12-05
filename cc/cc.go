@@ -3535,16 +3535,19 @@ func (c *Module) DepsMutator(actx android.BottomUpMutatorContext) {
 	variantNdkLibs := []string{}
 	variantLateNdkLibs := []string{}
 	if ctx.Os() == android.Android {
+		lineageVars := ctx.Config().VendorConfig("lineageVarsPlugin")
+		prebuiltKernelHeaders := lineageVars.String("TARGET_PREBUILT_KERNEL_HEADERS")
+		inlineKernelBuilding := lineageVars.String("INLINE_KERNEL_BUILDING")
 		rewriteHeaderLibs := func(list []string) (newHeaderLibs []string) {
 			newHeaderLibs = []string{}
 			for _, entry := range list {
 				// Select the appropriate kernel header provider for inline and
 				// prebuilt kernel builds used by the vendor compatibility layer.
 				if entry == "device_kernel_headers" || entry == "generated_kernel_headers" {
-					if len(ctx.Config().Getenv("TARGET_PREBUILT_KERNEL_HEADERS")) > 0 {
+					if len(prebuiltKernelHeaders) > 0 {
 						newHeaderLibs = append(newHeaderLibs, "prebuilt_kernel_headers")
 						continue
-					} else if ctx.Config().Getenv("INLINE_KERNEL_BUILDING") == "true" && entry != "generated_kernel_headers" {
+					} else if inlineKernelBuilding == "true" && entry != "generated_kernel_headers" {
 						newHeaderLibs = append(newHeaderLibs, "generated_kernel_headers")
 						continue
 					}
