@@ -4,7 +4,10 @@ package {
 
 bootstrap_go_package {
     name: "soong-shared",
-    visibility: ["//vendor:__subpackages__"],
+    visibility: [
+        "//build/soong:__subpackages__",
+        "//vendor:__subpackages__",
+    ],
     pkgPath: "android/soong/shared",
     srcs: [
         "env.go",
